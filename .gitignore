@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.esphome/
+esphome/secrets.yaml
+.ruff_cache/

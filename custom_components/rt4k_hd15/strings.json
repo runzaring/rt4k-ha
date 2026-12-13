@@ -1,0 +1,377 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the RetroTINK 4K",
+        "description": "Pick the serial port wired to the RT4K's HD-15 serial pins. An ESPHome serial proxy shows up with its port name, RT4K HD-15 in the supplied ESPHome configuration. The RT4K must be on (not in standby) for the connection test.",
+        "data": {
+          "device": "Serial port",
+          "skip_check": "Add without testing the connection"
+        },
+        "data_description": {
+          "device": "Usually an ESPHome serial proxy (esphome-hass://...). socket://host:port works for a raw TCP bridge.",
+          "skip_check": "Use this when the RT4K is off or in standby right now."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the serial port",
+        "description": "Pick the serial port wired to the RT4K's HD-15 serial pins.",
+        "data": {
+          "device": "Serial port",
+          "skip_check": "Save without testing the connection"
+        }
+      }
+    },
+    "error": {
+      "cannot_open": "Could not open the serial port: {error}",
+      "no_reply": "The port opened but the RT4K did not answer at any speed. Check that it is on and not in standby, the HD-15 wiring (RT4K TX is pin 12, RX is pin 15, with pull-ups), and that no other program holds the port.",
+      "old_firmware": "The RT4K runs firmware {firmware}, which has no file commands over serial. File access needs firmware 1.75.0 or later from the experimental channel. Check the box to add it anyway.",
+      "unknown_reply": "Unexpected answer from the RT4K: {error}",
+      "unknown": "Unexpected error, see the log"
+    },
+    "abort": {
+      "already_configured": "This serial port is already set up",
+      "reconfigure_successful": "The serial port was changed"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "RetroTINK options",
+        "sections": {
+          "serial": {
+            "name": "Serial link",
+            "data": {
+              "transfer_baud": "Speed while working",
+              "restore_baud": "Return the RT4K to 9600 baud afterward",
+              "idle_close": "Release the port after this long idle",
+              "poll_interval": "Check power, profile, input and output every"
+            },
+            "data_description": {
+              "transfer_baud": "The HD-15 port starts at 9600 baud. Each session asks the RT4K for this speed and falls back if it refuses. 115200 is safe on most wiring, and 500000 is about three times faster on a short cable. Higher speeds need short wires and strong pull-ups, and the ESPHome bridge may not keep up with them.",
+              "restore_baud": "Keep this on if an SVS switch or another controller shares the HD-15 serial pins, since they talk at 9600.",
+              "idle_close": "Seconds without activity before Home Assistant lets go of the serial port.",
+              "poll_interval": "Seconds between checks. Each check is a few short questions at the speed the RT4K is at, and an RT4K in standby simply does not answer."
+            }
+          },
+          "profile_picker": {
+            "name": "Profile picker",
+            "data": {
+              "profile_source": "The profile picker offers",
+              "profile_folder": "Folder for the profile picker",
+              "profile_subfolders": "Include its subfolders"
+            },
+            "data_description": {
+              "profile_source": "The profiles on the remote's 12 number buttons (as assigned on the RT4K), or every profile in a folder of the SD card. The profile loaded now is always offered too.",
+              "profile_folder": "Used when the picker offers a folder: /profile or a folder inside it.",
+              "profile_subfolders": "Also offer the profiles in its subfolders, up to 500 profiles. The full card holds thousands, so pick a folder of your own."
+            }
+          },
+          "firmware": {
+            "name": "Firmware updates",
+            "data": {
+              "firmware_channel": "Follow"
+            },
+            "data_description": {
+              "firmware_channel": "Which of RetroTINK's firmware pages the firmware update follows. Release builds come out less often than experimental ones, so while the RT4K runs a build newer than the newest release, no update is offered."
+            }
+          },
+          "screenshots": {
+            "name": "Screenshots",
+            "data": {
+              "screenshot_source": "The screenshot button takes a picture of"
+            },
+            "data_description": {
+              "screenshot_source": "The RT4K saves the full picture on its SD card (in /screenshots) and Home Assistant shows a copy about 480 pixels wide. A 4K output takes the RT4K about a minute and a half to save, and the copy takes about 5 minutes to read at 115200 baud or about a minute and a half at 500000."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "profile_folder": "Pick /profile or a folder inside it for the profile picker: the RT4K loads profiles only from there."
+    }
+  },
+  "entity": {
+    "button": {
+      "screenshot": {
+        "name": "Take screenshot"
+      }
+    },
+    "image": {
+      "screenshot": {
+        "name": "Screenshot"
+      }
+    },
+    "select": {
+      "profile": {
+        "name": "Profile"
+      },
+      "input": {
+        "name": "Input"
+      },
+      "output": {
+        "name": "Output resolution"
+      }
+    },
+    "sensor": {
+      "loaded_profile": {
+        "name": "Loaded profile"
+      }
+    }
+  },
+  "selector": {
+    "transfer_baud": {
+      "options": {
+        "9600": "9600 (no speed change)",
+        "19200": "19200",
+        "38400": "38400",
+        "57600": "57600",
+        "115200": "115200",
+        "500000": "500000",
+        "1000000": "1000000",
+        "2000000": "2000000"
+      }
+    },
+    "profile_source": {
+      "options": {
+        "buttons": "The profiles on the remote's number buttons",
+        "folder": "The profiles in a folder"
+      }
+    },
+    "firmware_channel": {
+      "options": {
+        "experimental": "Experimental builds, the newest ones",
+        "release": "Release builds only"
+      }
+    },
+    "screenshot_source": {
+      "options": {
+        "output": "The output: what the TV shows",
+        "input": "The input: what the RT4K receives"
+      }
+    }
+  },
+  "services": {
+    "list_files": {
+      "name": "List files",
+      "description": "Lists a folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Folder",
+          "description": "Folder on the SD card."
+        }
+      }
+    },
+    "download": {
+      "name": "Download",
+      "description": "Copies a file, or a folder with everything in it, from the RT4K to a folder Home Assistant can write.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Path on the RT4K",
+          "description": "File or folder on the SD card."
+        },
+        "destination": {
+          "name": "Local folder",
+          "description": "Folder in Home Assistant; it must be allowed (/media and /config/www are by default)."
+        },
+        "overwrite": {
+          "name": "Overwrite",
+          "description": "Replace local files that already exist."
+        }
+      }
+    },
+    "upload": {
+      "name": "Upload",
+      "description": "Copies a local file, or a local folder with everything in it, to the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "source": {
+          "name": "Local file or folder",
+          "description": "In a folder Home Assistant may read (/media and /config/www are allowed by default)."
+        },
+        "target": {
+          "name": "Path on the RT4K",
+          "description": "A folder ending in / (the source keeps its name), or the full path to create."
+        },
+        "overwrite": {
+          "name": "Overwrite",
+          "description": "Replace files that already exist on the RT4K."
+        }
+      }
+    },
+    "delete": {
+      "name": "Delete",
+      "description": "Deletes a file or folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Path",
+          "description": "File or folder to delete."
+        },
+        "recursive": {
+          "name": "Include contents",
+          "description": "Delete a folder with everything in it."
+        }
+      }
+    },
+    "move": {
+      "name": "Move or rename",
+      "description": "Moves or renames a file or folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "source": {
+          "name": "From",
+          "description": "Current path."
+        },
+        "target": {
+          "name": "To",
+          "description": "New path, or an existing folder to move into."
+        },
+        "overwrite": {
+          "name": "Overwrite",
+          "description": "Replace a file that already exists at the new path."
+        }
+      }
+    },
+    "create_folder": {
+      "name": "Create folder",
+      "description": "Creates a folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Path",
+          "description": "Folder to create; its parent must exist."
+        }
+      }
+    },
+    "load_profile": {
+      "name": "Load profile",
+      "description": "Loads a profile (.rt4) from the /profile folder.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Profile",
+          "description": "Path under /profile, such as DV1/MENU.rt4 or /profile/DV1/MENU.rt4."
+        }
+      }
+    },
+    "wake": {
+      "name": "Wake",
+      "description": "Wakes the RT4K from standby and waits until it answers.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        }
+      }
+    },
+    "get_profile_settings": {
+      "name": "Get profile settings",
+      "description": "Reads a .rt4 profile from the RT4K's SD card and returns its decoded settings.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Profile",
+          "description": "Path of the .rt4 file on the SD card."
+        },
+        "settings": {
+          "name": "Settings",
+          "description": "Only these settings, by name (for example Scanline › Strength). Leave empty for all of them."
+        }
+      }
+    },
+    "set_profile_settings": {
+      "name": "Set profile settings",
+      "description": "Changes settings in a .rt4 profile on the RT4K's SD card. Every other byte of the file stays as it was.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Profile",
+          "description": "Path of the .rt4 file on the SD card."
+        },
+        "settings": {
+          "name": "Settings",
+          "description": "Setting names and new values, for example {\"Scanline › Strength\": 40}. Lists take the value as the RT4K menu shows it."
+        },
+        "input_mode": {
+          "name": "Input mode",
+          "description": "For settings kept per input mode (trims, scaling, kernels, ADC): the input mode number, for example 2 for 240p component or RGB."
+        },
+        "audio_port": {
+          "name": "Audio input",
+          "description": "For settings kept per audio input: the port number, 0 to 7."
+        },
+        "target": {
+          "name": "Save as",
+          "description": "Write the result to this path instead of changing the original."
+        },
+        "overwrite": {
+          "name": "Replace existing",
+          "description": "Allow Save as to replace a file that already exists."
+        },
+        "load": {
+          "name": "Load afterward",
+          "description": "Load the profile on the RT4K once it is saved. Only for files in /profile."
+        }
+      }
+    },
+    "take_screenshot": {
+      "name": "Take screenshot",
+      "description": "Has the RT4K save a picture of its output or input to its SD card, then shows a copy about 480 pixels wide in the Screenshot image. Waits until the copy is ready and returns where the picture is on the card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "source": {
+          "name": "Of",
+          "description": "The output (what the TV shows) or the input (what the RT4K receives). Leave empty for the one picked in the integration's options."
+        }
+      }
+    },
+    "send_serial_command": {
+      "name": "Send serial command",
+      "description": "Sends one line to the RT4K's serial console, as if typed in a terminal, and returns the lines it answers. File transfers (get, put), speed changes (baud) and firmware installs (fwup) can't be sent this way.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "command": {
+          "name": "Command",
+          "description": "The command line, for example ver or remote menu."
+        }
+      }
+    }
+  }
+}

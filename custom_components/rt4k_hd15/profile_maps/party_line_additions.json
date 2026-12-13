@@ -1,0 +1,1105 @@
+{
+ "v": 1,
+ "source": "Derived from party-line party_line/catalog.py (MIT, github.com/JudoChinX/party-line), measured on an RT4K Pro, firmware 1.99.21 and 1.99.26. Only rows not already in the Cruller map or the WebCtl overlay are used.",
+ "settings": [
+  {
+   "path": "Advanced Menu › HDMI• Receiver Setup",
+   "label": "Auto-Decimate",
+   "bytes": [
+    [
+     7800,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "MiSTer DV1",
+   "values": [
+    [
+     "Infoframe",
+     "00"
+    ],
+    [
+     "Measure",
+     "01"
+    ],
+    [
+     "Off",
+     "02"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › HDMI• Receiver Setup",
+   "label": "Auto-Crop",
+   "bytes": [
+    [
+     7804,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "MiSTer DV1",
+   "values": [
+    [
+     "On",
+     "00"
+    ],
+    [
+     "Off",
+     "01"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Tube Shape",
+   "bytes": [
+    [
+     9652,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Flat",
+     "00"
+    ],
+    [
+     "Cylindrical",
+     "01"
+    ],
+    [
+     "Spherical",
+     "02"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Bezel Style",
+   "bytes": [
+    [
+     9653,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Off",
+     "00"
+    ],
+    [
+     "Classic",
+     "01"
+    ],
+    [
+     "Scatter",
+     "02"
+    ],
+    [
+     "No Bezel",
+     "03"
+    ],
+    [
+     "Consumer",
+     "04"
+    ],
+    [
+     "PVM",
+     "05"
+    ],
+    [
+     "Slim",
+     "06"
+    ],
+    [
+     "Rounded",
+     "07"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Glass Glow",
+   "bytes": [
+    [
+     9654,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "note": "notches from 2.3 %; the menu shows 0 % to 50 % through a fixed lookup, not a straight line",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -0.0
+   },
+   "min": -5.0,
+   "max": 9.0,
+   "step": 1.0,
+   "unit": "notch"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Glow Blur",
+   "bytes": [
+    [
+     9655,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Normal",
+     "00"
+    ],
+    [
+     "Extra",
+     "01"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Vertical Bow",
+   "bytes": [
+    [
+     9656,
+     2
+    ]
+   ],
+   "source": "party-line",
+   "note": "0..100; at 1080p output the menu shows a cap beside the value, the stored one goes past it",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -60.0
+   },
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Horizontal Bow",
+   "bytes": [
+    [
+     9658,
+     2
+    ]
+   ],
+   "source": "party-line",
+   "note": "Spherical only; 0..300 in steps of 5",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -50.0
+   },
+   "min": 0.0,
+   "max": 300.0,
+   "step": 5.0
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Bezel Reflection",
+   "bytes": [
+    [
+     9660,
+     2
+    ]
+   ],
+   "source": "party-line",
+   "note": "0..200 %, to 200 % since 1.99.11",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -70.0
+   },
+   "min": 0.0,
+   "max": 200.0,
+   "step": 1.0,
+   "unit": "%"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "H. Convergence",
+   "bytes": [
+    [
+     9662,
+     2
+    ]
+   ],
+   "source": "party-line",
+   "note": "0 to 0.5 px",
+   "fit": {
+    "kind": "int",
+    "a": 1000.0,
+    "b": -0.0
+   },
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.01,
+   "unit": "px"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "V. Convergence",
+   "bytes": [
+    [
+     9664,
+     2
+    ]
+   ],
+   "source": "party-line",
+   "note": "0 to 0.5 line",
+   "fit": {
+    "kind": "int",
+    "a": 1000.0,
+    "b": -0.0
+   },
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.01,
+   "unit": "line"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Breathing",
+   "bytes": [
+    [
+     9667,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "note": "0 to 5 %; at 1080p output the menu shows a cap beside the value, the stored one goes past it",
+   "fit": {
+    "kind": "int",
+    "a": 10.0,
+    "b": -10.0
+   },
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.1,
+   "unit": "%"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Encoding",
+   "bytes": [
+    [
+     9668,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Off",
+     "00"
+    ],
+    [
+     "On",
+     "01"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Standard",
+   "bytes": [
+    [
+     9669,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "NTSC",
+     "00"
+    ],
+    [
+     "PAL",
+     "01"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Cycles/Line",
+   "bytes": [
+    [
+     9670,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "227.5 Standard",
+     "00"
+    ],
+    [
+     "227.333 NES/SNES",
+     "01"
+    ],
+    [
+     "228 Genesis",
+     "02"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Comb Filter",
+   "bytes": [
+    [
+     9671,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Notch",
+     "00"
+    ],
+    [
+     "1-Line Comb",
+     "01"
+    ],
+    [
+     "Adaptive Comb",
+     "02"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Lock Phase",
+   "bytes": [
+    [
+     9672,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Off",
+     "00"
+    ],
+    [
+     "On",
+     "01"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Luma Bandwidth",
+   "bytes": [
+    [
+     9673,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Full",
+     "00"
+    ],
+    [
+     "3.4 MHz",
+     "01"
+    ],
+    [
+     "2.5 MHz",
+     "02"
+    ],
+    [
+     "1.5 MHz",
+     "03"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "RF Noise",
+   "bytes": [
+    [
+     9674,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "Off",
+     "00"
+    ],
+    [
+     "Light",
+     "01"
+    ],
+    [
+     "Medium",
+     "02"
+    ],
+    [
+     "Heavy",
+     "03"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Chroma Bandwidth",
+   "bytes": [
+    [
+     9675,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "1.8 MHz",
+     "ff"
+    ],
+    [
+     "1.3 MHz",
+     "00"
+    ],
+    [
+     "1.0 MHz",
+     "01"
+    ],
+    [
+     "0.6 MHz",
+     "02"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Bezel Size",
+   "bytes": [
+    [
+     9676,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "values": [
+    [
+     "4:3",
+     "00"
+    ],
+    [
+     "16:9",
+     "01"
+    ],
+    [
+     "Crop",
+     "02"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Bezel Brightness",
+   "bytes": [
+    [
+     9677,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "note": "0..100 %, 5 % steps",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -40.0
+   },
+   "min": 0.0,
+   "max": 100.0,
+   "step": 5.0,
+   "unit": "%"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Bezel Zoom",
+   "bytes": [
+    [
+     9678,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "note": "-30..+12",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -0.0
+   },
+   "min": -30.0,
+   "max": 12.0,
+   "step": 1.0,
+   "unit": "%"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Extended Bezel",
+   "bytes": [
+    [
+     9690,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "values": [
+    [
+     "Off",
+     "00"
+    ],
+    [
+     "On",
+     "01"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Mitre Base",
+   "bytes": [
+    [
+     9691,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "values": [
+    [
+     "Default",
+     "00"
+    ],
+    [
+     "1/32",
+     "02"
+    ],
+    [
+     "1/16",
+     "03"
+    ],
+    [
+     "1/8",
+     "04"
+    ],
+    [
+     "1/4",
+     "05"
+    ],
+    [
+     "1/2",
+     "06"
+    ],
+    [
+     "Full",
+     "07"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Face Shading",
+   "bytes": [
+    [
+     9692,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "values": [
+    [
+     "Default",
+     "00"
+    ],
+    [
+     "Light",
+     "02"
+    ],
+    [
+     "Medium",
+     "03"
+    ],
+    [
+     "Strong",
+     "04"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Bezel Grain",
+   "bytes": [
+    [
+     9693,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "values": [
+    [
+     "Default",
+     "00"
+    ],
+    [
+     "Light",
+     "02"
+    ],
+    [
+     "Medium",
+     "03"
+    ],
+    [
+     "Strong",
+     "04"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Edge Reflect T/B",
+   "bytes": [
+    [
+     9694,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "0 % shown as Off to 100 %, 5 % steps; a stored 0, the bezel style's default, cannot be set",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": 1.0
+   },
+   "min": 0.0,
+   "max": 100.0,
+   "step": 5.0,
+   "unit": "%",
+   "zero_means": "Bezel style default"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Edge Reflect L/R",
+   "bytes": [
+    [
+     9695,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "0 % shown as Off to 100 %, 5 % steps; a stored 0, the bezel style's default, cannot be set",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": 1.0
+   },
+   "min": 0.0,
+   "max": 100.0,
+   "step": 5.0,
+   "unit": "%",
+   "zero_means": "Bezel style default"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Tube Corner",
+   "bytes": [
+    [
+     9683,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "0 to 160 px, 2 px steps; a stored 0, the bezel style's default, cannot be set",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": 1.0
+   },
+   "min": 0.0,
+   "max": 160.0,
+   "step": 2.0,
+   "unit": "px",
+   "zero_means": "Bezel style default"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Inner Border",
+   "bytes": [
+    [
+     9684,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "0 to 200 px; a stored 0, the bezel style's default, cannot be set",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": 1.0
+   },
+   "min": 0.0,
+   "max": 200.0,
+   "step": 1.0,
+   "unit": "px",
+   "zero_means": "Bezel style default"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Mitre Light",
+   "bytes": [
+    [
+     9685,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "0 shown as Off, 5-unit steps up to 250, the last notch on the grid; the menu's next press stores 255 and shows 254; a stored 0, the bezel style's default, cannot be set",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": 1.0
+   },
+   "min": 0.0,
+   "max": 250.0,
+   "step": 5.0,
+   "zero_means": "Bezel style default"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Outer Rim",
+   "bytes": [
+    [
+     9686,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "values": [
+    [
+     "Default",
+     "00"
+    ],
+    [
+     "Hard",
+     "01"
+    ],
+    [
+     "Soft",
+     "02"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Refl. Spread",
+   "bytes": [
+    [
+     9687,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "values": [
+    [
+     "Default",
+     "00"
+    ],
+    [
+     "1x",
+     "02"
+    ],
+    [
+     "2x",
+     "03"
+    ],
+    [
+     "4x",
+     "04"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Refl. Inset",
+   "bytes": [
+    [
+     9688,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "-64 px in 4 px steps up to +188, the last notch on the grid; the menu's next press stores 255 and shows +190; a stored 0, the bezel style's default, shown as Auto and read as -65, cannot be set",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": 65.0
+   },
+   "min": -64.0,
+   "max": 188.0,
+   "step": 4.0,
+   "unit": "px",
+   "zero_means": "Bezel style default"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Bezel Thickness",
+   "bytes": [
+    [
+     9689,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "4 to 200 px, 2 px steps; a stored 0, the bezel style's default, cannot be set",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": 1.0
+   },
+   "min": 4.0,
+   "max": 200.0,
+   "step": 2.0,
+   "unit": "px",
+   "zero_means": "Bezel style default"
+  },
+  {
+   "path": "Advanced Menu › Advanced CRT Effects Setup",
+   "label": "Corner Dimming",
+   "bytes": [
+    [
+     9666,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Bezel Details",
+   "note": "0 % shown as Off to 100 %, 5 % steps",
+   "fit": {
+    "kind": "uint",
+    "a": 1.0,
+    "b": -0.0
+   },
+   "min": 0.0,
+   "max": 100.0,
+   "step": 5.0,
+   "unit": "%"
+  },
+  {
+   "path": "Advanced Menu › Black Frame Insertion Setup",
+   "label": "Blending Mode",
+   "bytes": [
+    [
+     6280,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "BFI Color",
+   "values": [
+    [
+     "Solid",
+     "00"
+    ],
+    [
+     "Alpha",
+     "01"
+    ],
+    [
+     "Solid Color",
+     "02"
+    ],
+    [
+     "Alpha Color",
+     "03"
+    ],
+    [
+     "CRT Beam",
+     "04"
+    ],
+    [
+     "Variable MPRT",
+     "05"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Black Frame Insertion Setup",
+   "label": "Gain",
+   "bytes": [
+    [
+     7900,
+     4
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Variable MPRT",
+   "note": "-10..10",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -0.0
+   },
+   "min": -10.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "path": "Advanced Menu › Black Frame Insertion Setup",
+   "label": "Beam Steepness",
+   "bytes": [
+    [
+     7868,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Rolling BFI",
+   "values": [
+    [
+     "Smooth",
+     "00"
+    ],
+    [
+     "Sharp 1",
+     "01"
+    ],
+    [
+     "Sharp 2",
+     "02"
+    ],
+    [
+     "Sharp 3",
+     "03"
+    ],
+    [
+     "Sharp 4",
+     "04"
+    ],
+    [
+     "Sharp 5",
+     "05"
+    ],
+    [
+     "Sharp 6",
+     "06"
+    ],
+    [
+     "Hard",
+     "07"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Black Frame Insertion Setup",
+   "label": "Motion Clarity",
+   "bytes": [
+    [
+     7870,
+     2
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Rolling BFI",
+   "note": "-12..12",
+   "fit": {
+    "kind": "int",
+    "a": 1.0,
+    "b": -0.0
+   },
+   "min": -12.0,
+   "max": 12.0,
+   "step": 1.0
+  },
+  {
+   "path": "Advanced Menu › HDMI• Receiver Setup",
+   "label": "Target Decimate",
+   "bytes": [
+    [
+     7888,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "MiSTer DV1",
+   "values": [
+    [
+     "Off",
+     "00"
+    ],
+    [
+     "720",
+     "01"
+    ],
+    [
+     "1024",
+     "02"
+    ],
+    [
+     "1280",
+     "03"
+    ],
+    [
+     "1440",
+     "04"
+    ],
+    [
+     "1600",
+     "05"
+    ]
+   ]
+  },
+  {
+   "path": "Advanced Menu › Black Frame Insertion Setup",
+   "label": "Multi-frame Glow",
+   "bytes": [
+    [
+     9121,
+     1
+    ]
+   ],
+   "source": "party-line",
+   "heading": "Rolling BFI",
+   "values": [
+    [
+     "Off",
+     "00"
+    ],
+    [
+     "On",
+     "01"
+    ]
+   ]
+  }
+ ]
+}

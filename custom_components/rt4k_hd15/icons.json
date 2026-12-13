@@ -1,0 +1,73 @@
+{
+  "entity": {
+    "button": {
+      "screenshot": {
+        "default": "mdi:camera"
+      }
+    },
+    "image": {
+      "screenshot": {
+        "default": "mdi:monitor-screenshot"
+      }
+    },
+    "remote": {
+      "rt4k": {
+        "default": "mdi:remote"
+      }
+    },
+    "select": {
+      "profile": {
+        "default": "mdi:file-cog-outline"
+      },
+      "input": {
+        "default": "mdi:video-input-component"
+      },
+      "output": {
+        "default": "mdi:monitor"
+      }
+    },
+    "sensor": {
+      "loaded_profile": {
+        "default": "mdi:file-cog-outline"
+      }
+    }
+  },
+  "services": {
+    "list_files": {
+      "service": "mdi:folder-search-outline"
+    },
+    "download": {
+      "service": "mdi:folder-download-outline"
+    },
+    "upload": {
+      "service": "mdi:file-upload-outline"
+    },
+    "delete": {
+      "service": "mdi:delete-outline"
+    },
+    "move": {
+      "service": "mdi:file-move-outline"
+    },
+    "create_folder": {
+      "service": "mdi:folder-plus-outline"
+    },
+    "load_profile": {
+      "service": "mdi:play-box-outline"
+    },
+    "wake": {
+      "service": "mdi:power"
+    },
+    "get_profile_settings": {
+      "service": "mdi:tune-variant"
+    },
+    "set_profile_settings": {
+      "service": "mdi:pencil-outline"
+    },
+    "take_screenshot": {
+      "service": "mdi:camera"
+    },
+    "send_serial_command": {
+      "service": "mdi:console-line"
+    }
+  }
+}

@@ -1,0 +1,208 @@
+list_files:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    path:
+      default: "/"
+      example: "/profile"
+      selector:
+        text:
+
+download:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    path:
+      required: true
+      example: "/profile"
+      selector:
+        text:
+    destination:
+      default: "/media/rt4k"
+      example: "/media/rt4k"
+      selector:
+        text:
+    overwrite:
+      default: false
+      selector:
+        boolean:
+
+upload:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    source:
+      required: true
+      example: "/media/rt4k/MENU.rt4"
+      selector:
+        text:
+    target:
+      required: true
+      example: "/profile/DV1/"
+      selector:
+        text:
+    overwrite:
+      default: false
+      selector:
+        boolean:
+
+delete:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    path:
+      required: true
+      example: "/profile/old.rt4"
+      selector:
+        text:
+    recursive:
+      default: false
+      selector:
+        boolean:
+
+move:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    source:
+      required: true
+      example: "/profile/old name.rt4"
+      selector:
+        text:
+    target:
+      required: true
+      example: "/profile/new name.rt4"
+      selector:
+        text:
+    overwrite:
+      default: false
+      selector:
+        boolean:
+
+create_folder:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    path:
+      required: true
+      example: "/profile/SVS"
+      selector:
+        text:
+
+load_profile:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    path:
+      required: true
+      example: "/profile/DV1/MENU.rt4"
+      selector:
+        text:
+
+wake:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+
+get_profile_settings:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    path:
+      required: true
+      example: "/profile/SVS/S1_SNES.rt4"
+      selector:
+        text:
+    settings:
+      example: '["Scanline › Strength", "Tube Shape"]'
+      selector:
+        text:
+          multiple: true
+
+set_profile_settings:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    path:
+      required: true
+      example: "/profile/SVS/S1_SNES.rt4"
+      selector:
+        text:
+    settings:
+      required: true
+      example: '{"Scanline › Strength": 40, "Tube Shape": "Cylindrical"}'
+      selector:
+        object:
+    input_mode:
+      example: 2
+      selector:
+        number:
+          min: 0
+          max: 127
+          mode: box
+    audio_port:
+      example: 0
+      selector:
+        number:
+          min: 0
+          max: 7
+          mode: box
+    target:
+      example: "/profile/SVS/S1_SNES copy.rt4"
+      selector:
+        text:
+    overwrite:
+      default: false
+      selector:
+        boolean:
+    load:
+      default: false
+      selector:
+        boolean:
+
+take_screenshot:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    source:
+      example: "output"
+      selector:
+        select:
+          translation_key: screenshot_source
+          options:
+            - "output"
+            - "input"
+
+send_serial_command:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rt4k_hd15
+    command:
+      required: true
+      example: "ver"
+      selector:
+        text:

@@ -1,0 +1,111 @@
+# RetroTINK 4K HD-15 serial bridge for Home Assistant
+# Board: ESP32 DevKitC (ESP32-WROOM-32), ESP-IDF framework, ESPHome 2026.11 or newer.
+#
+# The ESP32 passes the RT4K's HD-15 serial line through to Home Assistant as an
+# ESPHome serial proxy. The RetroTINK integration (rt4k_hd15) opens that port and
+# does all of the talking; nothing RT4K-specific runs on the ESP32.
+#
+# Wiring (numbers are HD-15 pin numbers on the RT4K's VGA-style port):
+#   HD-15 pin 12  RT4K TX (open drain)  ->  GPIO16  ESP32 RX
+#   HD-15 pin 15  RT4K RX               <-  GPIO17  ESP32 TX (open drain)
+#   HD-15 pin 10  ground                ->  GND     (pin 5 also works; do not use pin 9)
+#   2.2 kOhm resistor from GPIO16 to 3V3, and another from GPIO17 to 3V3.
+#   Keep the HD-15 cable short (under 1 m) if you raise the transfer speed.
+#
+# Board notes:
+#   GPIO16 and GPIO17 are free on ESP32-WROOM-32 boards. ESP32-WROVER boards use
+#   them for PSRAM: move TX to GPIO26 and RX to GPIO25 there.
+#
+# The RT4K needs firmware 1.75.0 or newer (experimental channel) for file access.
+
+substitutions:
+  name: rt4k-hd15
+  friendly_name: RT4K HD-15
+  tx_gpio: GPIO17
+  rx_gpio: GPIO16
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  comment: RetroTINK 4K HD-15 serial bridge
+  min_version: 2026.11.0
+  # The serial proxy forwards at most 256 bytes from the UART per main-loop pass.
+  # The default 16 ms loop caps that near 16 KB/s; 4 ms leaves room for
+  # transfer speeds up to 500,000 baud.
+  loop_interval: 4ms
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# USB logs only. The RT4K line is on its own UART below.
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret rt4k_hd15_api_key
+
+# Updates are encrypted with the same key as the API connection.
+ota:
+  - platform: esphome
+    encryption: {}
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Every transfer frame waits for an answer from Home Assistant, so radio sleep
+  # (the default) would add delay to each one.
+  power_save_mode: none
+  ap:
+    ssid: RT4K HD-15 Fallback
+    password: !secret rt4k_hd15_fallback_password
+
+captive_portal:
+
+uart:
+  id: rt4k_uart
+  tx_pin:
+    number: ${tx_gpio}
+    mode:
+      output: true
+      open_drain: true
+  rx_pin:
+    number: ${rx_gpio}
+    mode:
+      input: true
+      pullup: true
+  # The RT4K starts at 9600 baud. Home Assistant changes this at run time when
+  # it negotiates a faster speed with the RT4K, and puts it back afterward.
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  # Room for a whole transfer frame in each direction (frames are 2 KiB at most).
+  rx_buffer_size: 8192
+  tx_buffer_size: 4096
+
+serial_proxy:
+  - id: rt4k_serial_proxy
+    name: RT4K HD-15
+    uart_id: rt4k_uart
+    port_type: TTL
+
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+  - platform: uptime
+    name: Uptime
+
+text_sensor:
+  - platform: version
+    name: ESPHome version
+  - platform: wifi_info
+    ip_address:
+      name: IP address
+
+button:
+  - platform: restart
+    name: Restart
