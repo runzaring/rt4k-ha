@@ -2,7 +2,8 @@
 
 <img src="custom_components/rt4k_hd15/brand/icon.png" alt="" width="96" align="right">
 
-The integration is named **RetroTINK**; its folder and domain are `rt4k_hd15`.
+The integration is named **RetroTINK**; its folder and domain are `rt4k_hd15`. 
+Final name of project TBD
 
 Turn a RetroTINK 4K on and off, press any button of its remote, see and work
 its on-screen menu, pick its profile, input and output resolution, browse and
@@ -17,7 +18,7 @@ folders, and the RT4K's framed, checksummed transfer protocol for file contents.
 
 ![The RetroTINK panel, shown with a simulated RT4K](docs/panel.png)
 
-## What you get
+## What this integration does
 
 - **RetroTINK**, a sidebar panel (rabbit icon) for administrators, with
   **Files**, **Remote** and **Console** tabs:
