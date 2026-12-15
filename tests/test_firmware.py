@@ -12,7 +12,7 @@ import pytest
 
 import pkgstub  # noqa: F401
 from fake_rt4k import FakeRT4K
-from rt4k_hd15.client import (
+from rt4k.client import (
     RT4KClient,
     RT4KCommandError,
     RT4KTimeout,
@@ -20,7 +20,7 @@ from rt4k_hd15.client import (
     _ends_fwup_check,
     _is_fwup_line,
 )
-from rt4k_hd15.firmware import (
+from rt4k.firmware import (
     MIN_INSTALL_VERSION,
     FirmwareError,
     download_urls,

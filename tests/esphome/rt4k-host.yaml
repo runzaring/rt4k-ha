@@ -1,0 +1,93 @@
+# Host build of the rt4k component against the simulated RT4K.
+# See tests/esphome/README.md. ESPHome 2026.11.3 or newer.
+
+esphome:
+  name: rt4k-host
+  friendly_name: RT4K host test
+  loop_interval: 2ms
+  build_path: /tmp/rt4k-host-build
+  # The json component's library, from GitHub: this test environment cannot
+  # reach the PlatformIO registry. Real builds can leave this out.
+  libraries:
+    - "bblanchon/ArduinoJson=https://github.com/bblanchon/ArduinoJson.git#v7.4.3"
+  devices:
+    - id: retrotink
+      name: RetroTINK 4K
+      relation: via
+
+host:
+  mac_address: "06:35:69:ab:f6:79"
+
+logger:
+  level: DEBUG
+
+# A YAML action of its own, to check the component's actions sit beside it
+api:
+  actions:
+    - action: test_echo
+      variables:
+        words: string
+      then:
+        - logger.log:
+            format: "test_echo %s"
+            args: ['words.c_str()']
+
+external_components:
+  - source:
+      type: local
+      path: ../../esphome/components
+    components: [rt4k]
+
+uart:
+  id: rt4k_uart
+  port: /tmp/rt4k-esp-tty
+  baud_rate: 9600
+  rx_buffer_size: 8192
+
+serial_proxy:
+  - id: rt4k_serial_proxy
+    name: RT4K HD-15
+    uart_id: rt4k_uart
+    port_type: TTL
+
+rt4k:
+  id: tink
+  uart_id: rt4k_uart
+  serial_proxy_id: rt4k_serial_proxy
+  device_id: retrotink
+  model: rt4k
+  poll_interval: 2s
+  svs_keepalive: 5s
+  on_power:
+    - logger.log:
+        format: "on_power %s"
+        args: ['x ? "on" : "standby"']
+  on_profile_loaded:
+    - logger.log:
+        format: "on_profile_loaded %s"
+        args: ['x.c_str()']
+  on_input:
+    - logger.log:
+        format: "on_input %d %s"
+        args: ['x', 'name.c_str()']
+
+# On-device actions, pressed from the test through the API
+button:
+  - platform: template
+    name: Test SVS 3
+    on_press:
+      - rt4k.svs: 3
+  - platform: template
+    name: Test load Genesis
+    on_press:
+      - rt4k.load_profile: "Consoles/Genesis 240p.rt4"
+  - platform: template
+    name: Test press menu
+    on_press:
+      - rt4k.press: menu
+  - platform: template
+    name: Test command ver
+    on_press:
+      - rt4k.command:
+          text: ver
+          timeout: 2s

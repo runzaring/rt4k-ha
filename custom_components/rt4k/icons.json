@@ -1,0 +1,64 @@
+{
+  "entity": {
+    "button": {
+      "screenshot": {
+        "default": "mdi:camera"
+      }
+    },
+    "image": {
+      "screenshot": {
+        "default": "mdi:monitor-screenshot"
+      }
+    },
+    "media_player": {
+      "rt4k": {
+        "default": "mdi:television-play",
+        "state": {
+          "off": "mdi:television-off"
+        }
+      }
+    },
+    "remote": {
+      "rt4k": {
+        "default": "mdi:remote"
+      }
+    },
+    "select": {
+      "profile": {
+        "default": "mdi:file-cog-outline"
+      },
+      "favorite": {
+        "default": "mdi:star"
+      }
+    }
+  },
+  "services": {
+    "list_files": {
+      "service": "mdi:folder-search-outline"
+    },
+    "download": {
+      "service": "mdi:folder-download-outline"
+    },
+    "upload": {
+      "service": "mdi:file-upload-outline"
+    },
+    "delete": {
+      "service": "mdi:delete-outline"
+    },
+    "move": {
+      "service": "mdi:file-move-outline"
+    },
+    "create_folder": {
+      "service": "mdi:folder-plus-outline"
+    },
+    "get_profile_settings": {
+      "service": "mdi:tune-variant"
+    },
+    "set_profile_settings": {
+      "service": "mdi:pencil-outline"
+    },
+    "take_screenshot": {
+      "service": "mdi:camera"
+    }
+  }
+}

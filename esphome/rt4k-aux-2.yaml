@@ -1,0 +1,74 @@
+# Home Assistant Connect AUX-2 with the RetroTINK 4K on its USB-A port.
+# ESPHome 2026.11.3 or newer.
+#
+# Everything the AUX-2 normally does comes from Nabu Casa's package below. The
+# rest adds the RT4K: its USB serial port as a serial proxy for the RetroTINK
+# integration (SD card files, the profile editor, screenshots and
+# firmware installs), and the rt4k component for power, input, output
+# resolution, loaded profile and the remote's buttons.
+
+substitutions:
+  name: connect-aux-2-xxxxxx              # keep the name Device Builder gave yours
+  friendly_name: Home Assistant Connect AUX-2
+
+packages:
+  NabuCasa.aux-2: github://NabuCasa/aux-2/packages/aux-2.yaml@main
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+  # The serial proxy's tap, which the rt4k component uses, is in 2026.11.3
+  min_version: 2026.11.3
+  # The RT4K's entities sit on their own device in Home Assistant, under the AUX-2
+  devices:
+    - id: retrotink
+      name: RetroTINK 4K
+      relation: via
+
+api:
+  encryption:
+    key: PUT-YOUR-KEY-HERE                # keep the key Device Builder made
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# The rt4k component, from the repository's release branch. ESPHome fetches the
+# newest copy each time it builds, so installing again after an update of the
+# RetroTINK integration picks up the matching component.
+external_components:
+  - source: github://runzaring/rt4k-ha@release
+    components: [rt4k]
+    refresh: always
+
+# --- RetroTINK 4K on the USB-A port ------------------------------------------
+# The RT4K's USB serial chip is an FTDI FT232R (USB id 0403:6001).
+usb_uart:
+  - id: usb_uart_rt4k
+    type: FT232
+    channels:
+      - id: uch_rt4k
+        baud_rate: 2000000                # the RT4K's USB speed; Home Assistant sets it per session
+        buffer_size: 8192                 # room for whole file-transfer frames
+
+# Shows up in Home Assistant as the "RT4K USB" serial port
+serial_proxy:
+  - id: rt4k_usb_proxy
+    name: RT4K USB
+    uart_id: uch_rt4k
+    port_type: USB_SERIAL
+
+rt4k:
+  id: tink
+  uart_id: uch_rt4k
+  serial_proxy_id: rt4k_usb_proxy
+  device_id: retrotink
+  model: rt4k            # rt4k (4K Pro), rt4k_ce or rt6x_ce: sets the input and output lists
+  poll_interval: 2s
+
+# The RT4K runs on its own supply through the splitter, so the AUX-2 keeps
+# the power on its USB-A port switched off.
+switch:
+  - id: !extend usb_device_power_switch
+    restore_mode: ALWAYS_OFF

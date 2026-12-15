@@ -11,19 +11,19 @@ import pytest
 import pkgstub  # noqa: F401
 from fake_capture import HDR_CICP, make_capture
 from fake_rt4k import FakeRT4K
-from rt4k_hd15.client import (
+from rt4k.client import (
     RT4KClient,
     RT4KCommandError,
     RT4KUnsupported,
     check_typed_command,
 )
-from rt4k_hd15.firmware import (
+from rt4k.firmware import (
     DEFAULT_RELEASE_PAGE_URL,
     FIRMWARE_PAGE_URL,
     RELEASE_PAGE_URL,
     page_url,
 )
-from rt4k_hd15.screenshot import (
+from rt4k.screenshot import (
     HEADER_BYTES,
     Preview,
     ScreenshotError,
@@ -36,6 +36,7 @@ from rt4k_hd15.screenshot import (
     parse_snap_state,
     pass_ends,
     preview_plan,
+    _png_chunk,
     read_png_meta,
     row_pixels,
     shrink_row,
@@ -224,6 +225,12 @@ def test_encode_and_meta() -> None:
     assert shot is not None and shot.meta() == meta and not shot.partial
     assert read_png_meta(encode_png(4, 2, rows)) is None
     assert Preview.from_png(b"not a png") is None
+    # a copy kept before 0.8.0, when the integration's name was rt4k_hd15
+    start = png.index(b"tEXtrt4k\x00") - 4
+    length = int.from_bytes(png[start : start + 4], "big")
+    text = png[start + 8 : start + 8 + length]
+    old = _png_chunk(b"tEXt", b"rt4k_hd15" + text[len(b"rt4k") :])
+    assert read_png_meta(png[:start] + old + png[start + 12 + length :]) == meta
     with pytest.raises(ValueError):
         encode_png(4, 3, rows)
 

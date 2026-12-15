@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from fake_rt4k import SERIAL_MTIME, FakeRT4K  # noqa: E402
 import pkgstub  # noqa: E402,F401
-from rt4k_hd15.profile import (  # noqa: E402
+from rt4k.profile import (  # noqa: E402
     BODY_SIZE,
     CRC_OFFSET,
     HEADER_SIZE,

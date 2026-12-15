@@ -11,8 +11,8 @@ import pytest
 import pkgstub  # noqa: F401
 from fake_menu import BLACK, BOX, BRANCH, END, GREEN, GREY, LIGHT, WHITE
 from fake_rt4k import FakeRT4K
-from rt4k_hd15.client import RT4KClient, RT4KUnsupported
-from rt4k_hd15.osd import (
+from rt4k.client import RT4KClient, RT4KUnsupported
+from rt4k.osd import (
     PRIVATE_BASE,
     Plane,
     char_of,
@@ -23,7 +23,7 @@ from rt4k_hd15.osd import (
     parse_state_line,
     tone,
 )
-from rt4k_hd15.rtl1 import Frame
+from rt4k.rtl1 import Frame
 from sim_link import SimLink
 
 PARTY_LINE_FIXTURES = Path("/tmp/rt4k/repos/JudoChinX_party-line/tests/fixtures")

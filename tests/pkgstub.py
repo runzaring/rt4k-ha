@@ -6,9 +6,9 @@ from pathlib import Path
 import sys
 import types
 
-PKG_DIR = Path(__file__).resolve().parents[1] / "custom_components" / "rt4k_hd15"
+PKG_DIR = Path(__file__).resolve().parents[1] / "custom_components" / "rt4k"
 
-if "rt4k_hd15" not in sys.modules:
-    _pkg = types.ModuleType("rt4k_hd15")
+if "rt4k" not in sys.modules:
+    _pkg = types.ModuleType("rt4k")
     _pkg.__path__ = [str(PKG_DIR)]  # type: ignore[attr-defined]
-    sys.modules["rt4k_hd15"] = _pkg
+    sys.modules["rt4k"] = _pkg

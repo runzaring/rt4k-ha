@@ -8,9 +8,9 @@ from typing import Any
 
 import pkgstub  # noqa: F401
 from fake_rt4k import FakeRT4K
-from rt4k_hd15.client import RT4KClient
-from rt4k_hd15.control import ON, STANDBY, LiveState
-from rt4k_hd15.mirror import RT4KMirror
+from rt4k.client import RT4KClient, RT4KNoResponse
+from rt4k.control import ON, STANDBY, LiveState
+from rt4k.mirror import RT4KMirror
 from sim_link import SimLink
 
 
@@ -29,6 +29,9 @@ class StubManager:
         self.lock = asyncio.Lock()
         self.powers: list[str] = []
         self.reads = 0
+        self.checks = 0
+        # the rt4k ESPHome component; without one, the serial port tells power
+        self.component = SimpleNamespace(usable=False)
 
     @staticmethod
     def _task(hass: Any, coro: Any, name: str) -> asyncio.Task[Any]:
@@ -41,12 +44,26 @@ class StubManager:
             self.reads += 1
             return await op(self.client)
 
-    async def async_poll_live(self) -> LiveState:
-        return self.live or LiveState(power=None)
+    async def async_check_power(self) -> str | None:
+        if self.lock.locked():
+            return None
+        async with self.lock:
+            self.checks += 1
+            try:
+                await self.client.query_version(first=0.5)
+            except RT4KNoResponse:
+                power = STANDBY
+            else:
+                power = ON
+        self.publish_power(power)
+        return power
 
     def publish_power(self, power: str) -> None:
-        self.powers.append(power)
-        self.live = LiveState(power=power)
+        if self.component.usable:
+            return
+        if self.live is None or self.live.power != power:
+            self.powers.append(power)
+            self.live = LiveState(power=power)
 
 
 async def make(**kwargs: Any) -> tuple[RT4KMirror, StubManager, FakeRT4K]:
@@ -186,6 +203,7 @@ async def test_firmware_without_osd() -> None:
 
 
 async def test_standby() -> None:
+    """Without the rt4k component, the mirror asks the serial port whether it woke."""
     mirror, manager, fake = await make()
     try:
         fake.asleep = True
@@ -193,12 +211,39 @@ async def test_standby() -> None:
         asleep = await watcher.screen(lambda e: e["power"] == STANDBY, timeout=15.0)
         assert asleep["menu"] is None
         assert manager.powers == [STANDBY]
-        # the entities saw it wake: the mirror looks again
+        # someone turned it on with the remote: the next check finds it
+        fake.asleep = False
+        awake = await watcher.screen(lambda e: e["power"] == ON, timeout=15.0)
+        assert awake["note"] is None
+        assert manager.checks >= 1
+        assert manager.powers == [STANDBY, ON]
+    finally:
+        watcher.unwatch()
+        await mirror.async_stop()
+        await fake.stop()
+
+
+async def test_standby_with_component() -> None:
+    """With the rt4k component, its Power switch says when to look again: no serial checks."""
+    mirror, manager, fake = await make()
+    try:
+        manager.component.usable = True
+        manager.live = LiveState(power=STANDBY)
+        fake.asleep = True
+        watcher = Watcher(mirror)
+        asleep = await watcher.screen(lambda e: e["power"] == STANDBY, timeout=5.0)
+        assert asleep["menu"] is None
+        await asyncio.sleep(1.0)
+        assert manager.reads == 0
+        assert manager.checks == 0
+        # the component's Power switch turned on
         fake.asleep = False
         manager.live = LiveState(power=ON)
         mirror.power_changed(manager.live)
         awake = await watcher.screen(lambda e: e["power"] == ON)
         assert awake["note"] is None
+        assert manager.reads >= 1
+        assert manager.checks == 0
     finally:
         watcher.unwatch()
         await mirror.async_stop()

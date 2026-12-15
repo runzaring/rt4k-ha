@@ -11,7 +11,7 @@ import pytest
 
 import pkgstub  # noqa: F401
 from fake_rt4k import FakeRT4K
-from rt4k_hd15.client import (
+from rt4k.client import (
     RT4KClient,
     RT4KCommandError,
     RT4KExists,
@@ -23,7 +23,7 @@ from rt4k_hd15.client import (
     normalize_path,
     parse_entry,
 )
-from rt4k_hd15.rtl1 import T_DATA, T_RESPONSE, Frame, encode_frame, try_decode
+from rt4k.rtl1 import T_DATA, T_RESPONSE, Frame, encode_frame, try_decode
 from sim_link import SimLink
 
 

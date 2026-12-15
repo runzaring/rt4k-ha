@@ -1,0 +1,28 @@
+{
+  "domain": "rt4k",
+  "name": "RetroTINK",
+  "after_dependencies": [
+    "esphome"
+  ],
+  "codeowners": [],
+  "config_flow": true,
+  "connectivity": [
+    "serial"
+  ],
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "usb",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/runzaring/rt4k-ha",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/runzaring/rt4k-ha/issues",
+  "loggers": [
+    "custom_components.rt4k"
+  ],
+  "requirements": [],
+  "version": "0.8.0"
+}

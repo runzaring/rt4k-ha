@@ -7,7 +7,7 @@ import os
 import pytest
 
 import pkgstub  # noqa: F401
-from rt4k_hd15.profile import (
+from rt4k.profile import (
     BODY_SIZE,
     CRC_OFFSET,
     FILE_SIZE,

@@ -1,9 +1,12 @@
 # RetroTINK 4K HD-15 serial bridge for Home Assistant
 # Board: ESP32 DevKitC (ESP32-WROOM-32), ESP-IDF framework, ESPHome 2026.11 or newer.
 #
-# The ESP32 passes the RT4K's HD-15 serial line through to Home Assistant as an
-# ESPHome serial proxy. The RetroTINK integration (rt4k_hd15) opens that port and
-# does all of the talking; nothing RT4K-specific runs on the ESP32.
+# The ESP32 runs the rt4k component, which puts the RT4K's power, input, output
+# resolution, loaded profile and remote buttons in Home Assistant through the
+# ESPHome integration. The same serial line is also an ESPHome serial proxy,
+# which the RetroTINK integration (rt4k) opens for the SD card:
+# files, the profile editor, screenshots and firmware installs. While it holds
+# the line, the component waits and then picks the line back up.
 #
 # Wiring (numbers are HD-15 pin numbers on the RT4K's VGA-style port):
 #   HD-15 pin 12  RT4K TX (open drain)  ->  GPIO16  ESP32 RX
@@ -16,7 +19,8 @@
 #   GPIO16 and GPIO17 are free on ESP32-WROOM-32 boards. ESP32-WROVER boards use
 #   them for PSRAM: move TX to GPIO26 and RX to GPIO25 there.
 #
-# The RT4K needs firmware 1.75.0 or newer (experimental channel) for file access.
+# The RT4K needs firmware 1.75.0 or newer (experimental channel) for file access,
+# and a 1.99.x firmware to report its profile, input and output.
 
 substitutions:
   name: rt4k-hd15
@@ -28,11 +32,25 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   comment: RetroTINK 4K HD-15 serial bridge
-  min_version: 2026.11.0
+  # The serial proxy's tap, which the rt4k component uses, is in 2026.11.3
+  min_version: 2026.11.3
   # The serial proxy forwards at most 256 bytes from the UART per main-loop pass.
   # The default 16 ms loop caps that near 16 KB/s; 4 ms leaves room for
   # transfer speeds up to 500,000 baud.
   loop_interval: 4ms
+  # The RT4K's entities sit on their own device in Home Assistant, under this one
+  devices:
+    - id: retrotink
+      name: RetroTINK 4K
+      relation: via
+
+# The rt4k component, from the repository's release branch. ESPHome fetches the
+# newest copy each time it builds, so installing again after an update of the
+# RetroTINK integration picks up the matching component.
+external_components:
+  - source: github://runzaring/rt4k-ha@release
+    components: [rt4k]
+    refresh: always
 
 esp32:
   board: esp32dev
@@ -76,8 +94,8 @@ uart:
     mode:
       input: true
       pullup: true
-  # The RT4K starts at 9600 baud. Home Assistant changes this at run time when
-  # it negotiates a faster speed with the RT4K, and puts it back afterward.
+  # The RT4K starts at 9600 baud, and SVS switches on the same line send at 9600.
+  # Home Assistant raises the speed for file transfers and puts it back after.
   baud_rate: 9600
   data_bits: 8
   parity: NONE
@@ -91,6 +109,17 @@ serial_proxy:
     name: RT4K HD-15
     uart_id: rt4k_uart
     port_type: TTL
+
+# Power, input, output resolution, loaded profile, firmware, the remote's
+# buttons, and the actions the integration calls. Entity names are fixed.
+rt4k:
+  id: tink
+  uart_id: rt4k_uart
+  serial_proxy_id: rt4k_serial_proxy
+  device_id: retrotink
+  model: rt4k            # rt4k (4K Pro), rt4k_ce or rt6x_ce: sets the input and output lists
+  poll_interval: 2s
+  svs_keepalive: 0s      # e.g. 5s to repeat SVS CURRENT INPUT for an SVS setup
 
 sensor:
   - platform: wifi_signal

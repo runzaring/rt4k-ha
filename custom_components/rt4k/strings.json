@@ -1,0 +1,376 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up RetroTINK",
+        "description": "An earlier version of this integration, rt4k_hd15, is still set up here. Move it over to keep its serial proxy, options, favorites and entities, or set up another RetroTINK.",
+        "menu_options": {
+          "move": "Move the earlier setup over",
+          "port": "Set up another RetroTINK"
+        }
+      },
+      "move": {
+        "title": "Move the earlier setup over",
+        "description": "The new entry takes the earlier one's name, serial proxy, options, favorites and status screens. Its remote, media player, profile pickers, screenshot and firmware update entities move over with their entity IDs, names, areas and history. The earlier entry is removed afterward, along with its input, output and loaded profile entities, which the rt4k ESPHome component replaces.",
+        "data": {
+          "moved_from": "Earlier setup"
+        }
+      },
+      "port": {
+        "title": "Connect to the RetroTINK 4K",
+        "description": "Pick the serial proxy of the ESP that is connected to the RT4K and runs the rt4k ESPHome component. The RT4K must be on (not in standby) for the connection test.",
+        "data": {
+          "device": "Serial proxy",
+          "skip_check": "Add without testing the connection"
+        },
+        "data_description": {
+          "device": "Only ESPHome devices with both a serial proxy and the rt4k component are listed.",
+          "skip_check": "Use this when the RT4K is off or in standby right now."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the serial proxy",
+        "description": "Pick the serial proxy of the ESP that is connected to the RT4K and runs the rt4k ESPHome component.",
+        "data": {
+          "device": "Serial proxy",
+          "skip_check": "Save without testing the connection"
+        }
+      }
+    },
+    "error": {
+      "cannot_open": "Could not open the serial port: {error}",
+      "no_reply": "The port opened but the RT4K did not answer at any speed. Check that it is on and not in standby, that no other program holds the port, and the connection: on the HD-15 pins, RT4K TX is pin 12 and RX is pin 15, with pull-ups; over USB, the cable goes to the RT4K's USB port.",
+      "old_firmware": "The RT4K runs firmware {firmware}, which has no file commands over serial. File access needs firmware 1.75.0 or later from the experimental channel. Check the box to add it anyway.",
+      "unknown_reply": "Unexpected answer from the RT4K: {error}",
+      "unknown": "Unexpected error, see the log"
+    },
+    "abort": {
+      "already_configured": "This serial proxy is already set up",
+      "reconfigure_successful": "The serial proxy was changed",
+      "no_component": "No ESPHome device with both a serial proxy and the rt4k component is connected to Home Assistant. Add the component to the ESP's configuration, install it, and try again. The setup guide shows how: {url}",
+      "nothing_to_move": "No earlier rt4k_hd15 setup is left to move over."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "RetroTINK options",
+        "sections": {
+          "serial": {
+            "name": "Serial link",
+            "data": {
+              "transfer_baud": "Speed while working",
+              "restore_baud": "Return the RT4K to its resting speed afterward",
+              "idle_close": "Release the port after this long idle"
+            },
+            "data_description": {
+              "transfer_baud": "The RT4K rests at 9600 baud on the HD-15 pins and at 2,000,000 over USB. Each session asks it for this speed and falls back if it refuses. On the HD-15 pins, 115200 is safe on most wiring, and 500000 is about three times faster on a short cable. Higher speeds need short wires and strong pull-ups, and the ESPHome bridge may not keep up with them. Over USB, keep 2,000,000.",
+              "restore_baud": "Keep this on. The rt4k ESPHome component expects the RT4K at its resting speed: 9600 on the HD-15 pins, which any SVS switch on those pins also uses, and 2,000,000 over USB.",
+              "idle_close": "Seconds without activity before Home Assistant lets go of the serial port. The rt4k component waits while Home Assistant holds it, so keep this short."
+            }
+          },
+          "profile_picker": {
+            "name": "Profile picker",
+            "data": {
+              "profile_source": "The profile picker offers",
+              "profile_folder": "Folder for the profile picker",
+              "profile_subfolders": "Include its subfolders"
+            },
+            "data_description": {
+              "profile_source": "The profiles on the remote's 12 number buttons (as assigned on the RT4K), or every profile in a folder of the SD card. The profile loaded now is always offered too.",
+              "profile_folder": "Used when the picker offers a folder: /profile or a folder inside it.",
+              "profile_subfolders": "Also offer the profiles in its subfolders, up to 500 profiles. The full card holds thousands, so pick a folder of your own."
+            }
+          },
+          "firmware": {
+            "name": "Firmware updates",
+            "data": {
+              "firmware_channel": "Follow"
+            },
+            "data_description": {
+              "firmware_channel": "Which of RetroTINK's firmware pages the firmware update follows. Release builds come out less often than experimental ones, so while the RT4K runs a build newer than the newest release, no update is offered."
+            }
+          },
+          "screenshots": {
+            "name": "Screenshots",
+            "data": {
+              "screenshot_source": "The screenshot button takes a picture of"
+            },
+            "data_description": {
+              "screenshot_source": "The RT4K saves the full picture on its SD card (in /screenshots) and Home Assistant shows a copy about 480 pixels wide. A 4K output takes the RT4K about a minute and a half to save, and the copy takes about 5 minutes to read at 115200 baud or about a minute and a half at 500000."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "profile_folder": "Pick /profile or a folder inside it for the profile picker: the RT4K loads profiles only from there."
+    }
+  },
+  "entity": {
+    "button": {
+      "screenshot": {
+        "name": "Take screenshot"
+      }
+    },
+    "image": {
+      "screenshot": {
+        "name": "Screenshot"
+      }
+    },
+    "select": {
+      "profile": {
+        "name": "Profile"
+      },
+      "favorite": {
+        "name": "Favorite profile"
+      }
+    }
+  },
+  "selector": {
+    "transfer_baud": {
+      "options": {
+        "9600": "9600 (no change on the HD-15 pins)",
+        "19200": "19200",
+        "38400": "38400",
+        "57600": "57600",
+        "115200": "115200",
+        "500000": "500000",
+        "1000000": "1000000",
+        "2000000": "2000000 (no change over USB)"
+      }
+    },
+    "profile_source": {
+      "options": {
+        "buttons": "The profiles on the remote's number buttons",
+        "folder": "The profiles in a folder"
+      }
+    },
+    "firmware_channel": {
+      "options": {
+        "experimental": "Experimental builds, the newest ones",
+        "release": "Release builds only"
+      }
+    },
+    "screenshot_source": {
+      "options": {
+        "output": "The output: what the TV shows",
+        "input": "The input: what the RT4K receives"
+      }
+    }
+  },
+  "services": {
+    "list_files": {
+      "name": "List files",
+      "description": "Lists a folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Folder",
+          "description": "Folder on the SD card."
+        }
+      }
+    },
+    "download": {
+      "name": "Download",
+      "description": "Copies a file, or a folder with everything in it, from the RT4K to a folder Home Assistant can write.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Path on the RT4K",
+          "description": "File or folder on the SD card."
+        },
+        "destination": {
+          "name": "Local folder",
+          "description": "Folder in Home Assistant; it must be allowed (/media and /config/www are by default)."
+        },
+        "overwrite": {
+          "name": "Overwrite",
+          "description": "Replace local files that already exist."
+        }
+      }
+    },
+    "upload": {
+      "name": "Upload",
+      "description": "Copies a local file, or a local folder with everything in it, to the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "source": {
+          "name": "Local file or folder",
+          "description": "In a folder Home Assistant may read (/media and /config/www are allowed by default)."
+        },
+        "target": {
+          "name": "Path on the RT4K",
+          "description": "A folder ending in / (the source keeps its name), or the full path to create."
+        },
+        "overwrite": {
+          "name": "Overwrite",
+          "description": "Replace files that already exist on the RT4K."
+        }
+      }
+    },
+    "delete": {
+      "name": "Delete",
+      "description": "Deletes a file or folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Path",
+          "description": "File or folder to delete."
+        },
+        "recursive": {
+          "name": "Include contents",
+          "description": "Delete a folder with everything in it."
+        }
+      }
+    },
+    "move": {
+      "name": "Move or rename",
+      "description": "Moves or renames a file or folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "source": {
+          "name": "From",
+          "description": "Current path."
+        },
+        "target": {
+          "name": "To",
+          "description": "New path, or an existing folder to move into."
+        },
+        "overwrite": {
+          "name": "Overwrite",
+          "description": "Replace a file that already exists at the new path."
+        }
+      }
+    },
+    "create_folder": {
+      "name": "Create folder",
+      "description": "Creates a folder on the RT4K's SD card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Path",
+          "description": "Folder to create; its parent must exist."
+        }
+      }
+    },
+    "get_profile_settings": {
+      "name": "Get profile settings",
+      "description": "Reads a .rt4 profile from the RT4K's SD card and returns its decoded settings.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Profile",
+          "description": "Path of the .rt4 file on the SD card."
+        },
+        "settings": {
+          "name": "Settings",
+          "description": "Only these settings, by name (for example Scanline › Strength). Leave empty for all of them."
+        }
+      }
+    },
+    "set_profile_settings": {
+      "name": "Set profile settings",
+      "description": "Changes settings in a .rt4 profile on the RT4K's SD card. Every other byte of the file stays as it was.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "path": {
+          "name": "Profile",
+          "description": "Path of the .rt4 file on the SD card."
+        },
+        "settings": {
+          "name": "Settings",
+          "description": "Setting names and new values, for example {\"Scanline › Strength\": 40}. Lists take the value as the RT4K menu shows it."
+        },
+        "input_mode": {
+          "name": "Input mode",
+          "description": "For settings kept per input mode (trims, scaling, kernels, ADC): the input mode number, for example 2 for 240p component or RGB."
+        },
+        "audio_port": {
+          "name": "Audio input",
+          "description": "For settings kept per audio input: the port number, 0 to 7."
+        },
+        "target": {
+          "name": "Save as",
+          "description": "Write the result to this path instead of changing the original."
+        },
+        "overwrite": {
+          "name": "Replace existing",
+          "description": "Allow Save as to replace a file that already exists."
+        },
+        "load": {
+          "name": "Load afterward",
+          "description": "Load the profile on the RT4K once it is saved. Only for files in /profile."
+        }
+      }
+    },
+    "take_screenshot": {
+      "name": "Take screenshot",
+      "description": "Has the RT4K save a picture of its output or input to its SD card, then shows a copy about 480 pixels wide in the Screenshot image. Waits until the copy is ready and returns where the picture is on the card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "RetroTINK 4K",
+          "description": "Which RT4K, if more than one is set up."
+        },
+        "source": {
+          "name": "Of",
+          "description": "The output (what the TV shows) or the input (what the RT4K receives). Leave empty for the one picked in the integration's options."
+        }
+      }
+    }
+  },
+  "issues": {
+    "component_missing": {
+      "title": "{title} needs the rt4k ESPHome component",
+      "description": "The ESP that carries the serial port of {title} does not run the rt4k ESPHome component, or Home Assistant has not seen its entities yet. Power, the remote keys, the input, the output resolution and the loaded profile come from that component, so the remote, the media player and the profile pickers stay unavailable until it is added. Files, the profile editor, screenshots and firmware installs keep working.\n\nAdd the component to the ESP's configuration and install it. The setup guide shows how: {url}"
+    },
+    "component_old": {
+      "title": "Update the rt4k component on the ESP of {title}",
+      "description": "The ESP that carries the serial port of {title} runs rt4k component {version}, but this version of the integration needs {series}.x. Install the ESP's configuration again so ESPHome fetches the matching component. Until then the remote, the media player and the profile pickers stay unavailable. Files, the profile editor, screenshots and firmware installs keep working.\n\nSetup guide: {url}"
+    },
+    "component_new": {
+      "title": "Update the RetroTINK integration for {title}",
+      "description": "The ESP that carries the serial port of {title} runs rt4k component {version}, which is newer than this integration ({series}.x). Update the RetroTINK integration in HACS. Until then the remote, the media player and the profile pickers stay unavailable. Files, the profile editor, screenshots and firmware installs keep working.\n\nSetup guide: {url}"
+    },
+    "earlier_folder": {
+      "title": "Delete the earlier RetroTINK files",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Delete the earlier RetroTINK files",
+            "description": "The folder {folder} holds the integration's earlier version, rt4k_hd15, which HACS left behind when it installed the renamed one. Nothing uses it anymore. Submit to delete the folder, then restart Home Assistant so it forgets the earlier version."
+          }
+        },
+        "abort": {
+          "still_used": "An rt4k_hd15 entry is still set up. Move it over first: add RetroTINK again and pick Move the earlier setup over.",
+          "not_removed": "Could not delete {folder}: {error}",
+          "not_earlier": "{folder} does not hold the earlier version of this integration, so it was left alone."
+        }
+      }
+    }
+  }
+}

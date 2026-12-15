@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 import pkgstub  # noqa: F401
-from rt4k_hd15.client import clean_line
-from rt4k_hd15.control import (
+from rt4k.client import clean_line
+from rt4k.control import (
     BUTTON_SLOT,
     INPUTS,
     OUTPUT_KEYS,
@@ -20,7 +20,9 @@ from rt4k_hd15.control import (
     OutputState,
     ProfileState,
     button_choices,
+    component_profile,
     folder_choices,
+    input_number,
     input_options,
     is_refusal,
     output_options,
@@ -185,3 +187,23 @@ def test_profile_labels_and_choices() -> None:
     clash = profile_choices((("A", "/profile/Fav/A.rt4"),), "/profile/A.rt4")
     assert clash == {"A": "/profile/Fav/A.rt4", "/profile/A.rt4": "/profile/A.rt4"}
     assert profile_choices(None, None) == {}
+
+
+def test_input_number() -> None:
+    """The number `input <n>` takes, from the name the component's Input select shows."""
+    assert input_number("HDMI") == 0
+    assert input_number("hd15  ypbpr") == 23
+    assert input_number(INPUTS[3]) == 3
+    assert input_number("Input 31") == 31
+    assert input_number("Laserdisc") is None
+
+
+def test_component_profile() -> None:
+    """The component's Loaded profile, a path under /profile, as the entities show it."""
+    assert component_profile("DV1/MENU.rt4") == ProfileState(loaded=True, path="/profile/DV1/MENU.rt4")
+    assert component_profile("/profile/SNES.rt4") == ProfileState(
+        loaded=True, path="/profile/SNES.rt4"
+    )
+    assert component_profile("") == ProfileState(loaded=False, path=None)
+    assert component_profile("  ") == ProfileState(loaded=False, path=None)
+    assert component_profile(None) is None

@@ -21,11 +21,12 @@ from collections.abc import Callable
 import hashlib
 import random
 import re
+import time
 
 from fake_capture import make_capture
 from fake_menu import FakeMenu, build_font
 import pkgstub  # noqa: F401
-from rt4k_hd15.control import (  # noqa: E402
+from rt4k.control import (  # noqa: E402
     BUTTON_MAP,
     INPUTS,
     OUTPUT_KEYS,
@@ -34,7 +35,7 @@ from rt4k_hd15.control import (  # noqa: E402
     output_options,
     parse_button_map,
 )
-from rt4k_hd15.rtl1 import (  # noqa: E402
+from rt4k.rtl1 import (  # noqa: E402
     MAGIC,
     T_ABORT,
     T_ACK,
@@ -130,6 +131,15 @@ class FakeRT4K:
         self.output_mode = output_mode
         self.startup_profile = startup_profile
         self.pressed: list[str] = []
+        # what DIAG's console lists: the unit's last operations, newest last
+        self.started_at = time.monotonic()
+        self.log: list[str] = [
+            "[MCU] Powering Up",
+            f"[MCU] Welcome to the {model[:4]} {'CE' if model.endswith('CE') else 'Pro'}",
+            "[HDMI GEN] Pipeline Width: 4",
+            "[HDMI RX] TMDS clock 27.000 MHz, locked",
+            "[SD] Card mounted",
+        ]
         # the on-screen menu, its messages and its font (osd, osd2, font)
         self.supports_osd = supports_osd
         self.menu = FakeMenu(self)
@@ -281,6 +291,8 @@ class FakeRT4K:
                 self.baud_reset()
                 # waking loads the start-up profile, not the one loaded before
                 self.menu.open = False
+                self.menu.screen = None
+                self.note("[MCU] Powering Up")
                 if self.startup_profile is not None:
                     self.profile_loaded(self.startup_profile)
             return
@@ -327,6 +339,7 @@ class FakeRT4K:
             return
         self._out(f"Serial Remote: {rest}")
         self.pressed.append(rest)
+        self.note(f"[COM] Serial Remote: {rest}")
         if rest == "pwr":
             await asyncio.sleep(0.01)
             self.asleep = True
@@ -339,13 +352,18 @@ class FakeRT4K:
             mode = next(number for number, key in OUTPUT_KEYS.items() if key == rest)
             if mode in output_options(self.model):
                 self.output_mode = mode
-        elif rest in ("menu", "up", "down", "left", "right", "ok", "back"):
+        elif rest in ("menu", "up", "down", "left", "right", "ok", "back", "stat", "diag"):
             self.menu.press(rest)
+
+    def note(self, line: str) -> None:
+        """Add a line to the console DIAG shows (it keeps the last 30)."""
+        self.log = [*self.log, line][-30:]
 
     def profile_loaded(self, path: str) -> None:
         """Load a profile and say so on screen, as a real unit does."""
         self.loaded_profile = path
         name = path.rsplit("/", 1)[-1]
+        self.note(f"[MCU] Profile Loaded: {name}")
         self.menu.show_message(["Profile Loaded", name[:-4] if name.endswith(".rt4") else name])
 
     def _model_number(self) -> int:

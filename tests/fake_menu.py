@@ -2,7 +2,11 @@
 
 Modeled on screenshots of real menus: the main menu on firmware 1.96.0 (Cruller's
 README) and Scaling/Crop Setup on 1.99.14 (DonutShop's README). The rest of the
-pages, the dialog and the help text are made up. The glyph codes for the box,
+pages, the dialog and the help text are made up. So are the status pages (STAT) and
+the diagnostic console (DIAG): their content follows RetroTINK's manual and
+their layout is a guess. As on a real RT4K, STAT opens and closes the status
+screen and the arrows turn its three pages; that they wrap round is a guess. The glyph
+codes for the box,
 the tree branches and the registered sign are this simulation's own; a real
 RT4K's are whatever its font says, which is why the integration draws them from
 the font it reads.
@@ -114,12 +118,21 @@ class FakeMenu:
         self.message: tuple[list[str], int, float] | None = None
         self.last_message: tuple[list[str], int] | None = None
         self.pages = self._pages()
+        # STAT's pages (1 to 3) or DIAG's console, shown instead of the menu
+        self.screen: int | str | None = None
+        # "arrows": STAT opens and closes, page_keys turn the pages (back, next), as on
+        # a real RT4K; "cycle": STAT steps through the pages, then closes; "toggle":
+        # STAT opens and closes, and nothing turns the pages
+        self.stat_mode = "arrows"
+        self.page_keys = ("left", "right")
+        # Enable Debug OSD: a status page (1 to 3) or "diag" always on screen
+        self.debug_osd: int | str | None = None
 
     # -- the pages
 
     def _pages(self) -> dict[str, Page]:
         unit = self.unit
-        from rt4k_hd15.control import input_name, input_options, output_name, output_options
+        from rt4k.control import input_name, input_options, output_name, output_options
 
         def step_input(delta: int) -> None:
             options = input_options(unit.model)
@@ -242,6 +255,30 @@ class FakeMenu:
     # -- the remote
 
     def press(self, key: str) -> None:
+        if key == "stat":
+            self.open = False
+            if isinstance(self.screen, int) and self.stat_mode == "cycle":
+                self.screen = self.screen + 1 if self.screen < 3 else None
+            elif isinstance(self.screen, int):
+                self.screen = None
+            else:
+                self.screen = 1
+            return
+        if key == "diag":
+            self.open = False
+            self.screen = None if self.screen == "diag" else "diag"
+            return
+        if self.screen is not None:
+            arrows = self.stat_mode == "arrows" and key in self.page_keys
+            if isinstance(self.screen, int) and arrows:
+                step = 1 if key == self.page_keys[1] else -1
+                self.screen = (self.screen - 1 + step) % 3 + 1
+                return
+            # the status pages and the console take Back (to close) and Menu
+            if key in ("back", "menu"):
+                self.screen = None
+            if key != "menu":
+                return
         if key == "menu":
             if self.open:
                 self.open = False
@@ -307,6 +344,13 @@ class FakeMenu:
         """The menu plane: 2048 codes, then 2048 colors."""
         codes = bytearray(CELLS)
         colours = bytearray(CELLS)
+        screen = self.screen if self.screen is not None else self.debug_osd
+        if screen is not None and not self.open:
+            for y, cells in enumerate(self._screen_rows(screen)[:ROWS]):
+                for x, (code, colour) in enumerate(cells[:STRIDE]):
+                    codes[y * STRIDE + x] = code
+                    colours[y * STRIDE + x] = colour
+            return bytes(codes + colours)
         if not self.open:
             # a closed menu leaves the last message's copy at the top left
             if self.last_message is not None:
@@ -418,6 +462,136 @@ class FakeMenu:
             put(row, 0, text, LIGHT | BLACK)
             out.append(row)
         return out
+
+    def _screen_rows(self, screen: int | str) -> list[list[tuple[int, int]]]:
+        """A status page or the console as rows of (code, color)."""
+        out: list[list[tuple[int, int]]] = []
+
+        def line(*parts: tuple[int, str, int]) -> None:
+            row = [(0, 0)] * STRIDE
+            for x, text, colour in parts:
+                for i, char in enumerate(text):
+                    if 0 <= x + i < STRIDE:
+                        row[x + i] = (ord(char) if ord(char) < 256 else 0x3F, colour)
+            out.append(row)
+
+        if screen == "diag":
+            for text in self.unit.log[-ROWS:]:
+                tag, _, rest = text.partition("] ")
+                line((0, f"{tag}]", CYAN), (len(tag) + 2, rest, WHITE))
+            return out
+
+        def title(text: str, page: int) -> None:
+            line((0, text, WHITE), (WIDTH - 3, f"{page}/3", WHITE))
+            line()
+
+        def heading(text: str) -> None:
+            line((0, text, YELLOW))
+
+        def value(label: str, text: str, colour: int = GREEN) -> None:
+            line((1, f"{label}:", WHITE), (14, text, colour))
+
+        for text, *rest in self._status_page(int(screen)):
+            if text == "title":
+                title(*rest)
+            elif text == "heading":
+                heading(*rest)
+            elif text == "text":
+                line((1, rest[0], WHITE))
+            else:
+                value(text, *rest)
+        return out
+
+    def _status_page(self, page: int) -> list[tuple]:
+        """What the made-up status pages say, worked out from the simulated unit's state."""
+        from rt4k.control import input_name, output_name
+
+        unit = self.unit
+        out_mode = output_name(unit.output_mode)
+        out_res = {"4K": "3840x2160", "1440": "2560x1440", "1080": "1920x1080", "480": "720x480"}
+        active = next((res for key, res in out_res.items() if out_mode.startswith(key)), "-")
+        uptime = int(time.monotonic() - unit.started_at)
+        if page == 1:
+            return [
+                ("title", "System Status", 1),
+                ("heading", "Video Source"),
+                ("Source", input_name(unit.input_number)),
+                ("Timing", "720x480p"),
+                ("Pixel Clock", "27.000 MHz"),
+                ("Frequency", "31.47 kHz / 59.94 Hz"),
+                ("Detected", "480p"),
+                ("heading", "Audio Input"),
+                ("Source", "I2S"),
+                ("Sample Rate", "48.0 kHz"),
+                ("HDMI N/CTS", "6144 / 27000"),
+                ("heading", "FPGA Core"),
+                ("Scaler Clock", "297.00 MHz"),
+                ("PLL VCO", "1188.00 MHz"),
+                ("Pipeline", "4 px/clk"),
+                ("SDRAM Clock", "133.33 MHz"),
+                ("SDRAM Load", f"{38 + uptime % 7}%"),
+                ("heading", "HDMI Transmitter"),
+                ("Timing", out_mode),
+                ("Active", active),
+                ("Pixel Clock", "594.00 MHz"),
+                ("Standard", "HDMI 2.0"),
+                ("heading", "PIC32MX MCU"),
+                ("System Clock", "200 MHz"),
+                ("Uptime", f"{uptime // 3600}:{uptime // 60 % 60:02d}:{uptime % 60:02d}"),
+                ("Loop Time", f"{1.6 + (uptime % 5) / 10:.1f} ms"),
+                ("Last IR", "0x29 (STAT)"),
+                ("SD Free", "29.6 GB"),
+            ]
+        if page == 2:
+            return [
+                ("title", "HDMI Input Protocol Analyzer", 2),
+                ("TMDS", "27.000 MHz"),
+                ("Mode", "HDMI"),
+                ("Resolution", "720x480p"),
+                ("Colorspace", "RGB Full"),
+                ("heading", "H Timing"),
+                ("Front Porch", "16"),
+                ("Sync", "62 (-)"),
+                ("Back Porch", "60"),
+                ("Active", "720"),
+                ("heading", "V Timing F0"),
+                ("Front Porch", "9"),
+                ("Sync", "6 (-)"),
+                ("Back Porch", "30"),
+                ("Active", "480"),
+                ("Total", "525"),
+                ("heading", "V Timing F1"),
+                ("text", "Progressive"),
+                ("heading", "Audio"),
+                ("Format", "LPCM 2ch 48 kHz"),
+                ("heading", "InfoFrames"),
+                ("AVI", "82 02 0D 1F 10 28 00 02"),
+                ("Audio", "84 01 0A 70 01 00 00 00"),
+                ("VS", "(none)", GREY),
+                ("ACP", "(none)", GREY),
+            ]
+        edid = bytes.fromhex(
+            "00FFFFFFFFFFFF004C2D1A7000000000"
+            "0121010380462778EA2AA1AF4F44A925"
+            "0E5054BFEF80714F81C0810081809500"
+            "A9C0B300010108E80030F2705A80B058"
+            "8A00BA882100001E000000FD00184B0F"
+            "873C000A202020202020000000FC0055"
+            "3332393045000A2020202020000000FF"
+            "00484E544E3830303932380A20200117"
+        )
+        return [
+            ("title", "HDMI TX Info", 3),
+            ("TX Mode", "HDMI 2.0 (TMDS)"),
+            ("Hot Plug", "Detected"),
+            ("Scrambling", "On"),
+            ("Clock Ratio", "1/40"),
+            ("Ch 0 Error", "0"),
+            ("Ch 1 Error", "0"),
+            ("Ch 2 Error", f"{uptime // 90}", RED if uptime >= 90 else GREEN),
+            ("heading", "Sink EDID"),
+            *(("text", edid[i : i + 8].hex(" ").upper()) for i in range(0, len(edid), 8)),
+        ]
 
     def _profile_name(self) -> str:
         path = self.unit.loaded_profile

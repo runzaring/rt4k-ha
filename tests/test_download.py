@@ -8,7 +8,7 @@ from urllib.parse import quote, unquote
 import pkgstub  # noqa: F401
 import pytest
 
-from rt4k_hd15.download import content_disposition, content_type
+from rt4k.download import content_disposition, content_type
 
 # Android's MimeTypeMap, for the types these tests meet
 _EXT_TO_TYPE = {"png": "image/png", "zip": "application/zip", "txt": "text/plain", "bin": None}
@@ -54,7 +54,7 @@ def panel_url(job_id: str, name: str) -> str:
     """The address the panel opens: rt4k-files-panel.js _saveDownload."""
     tail = re.sub(r"[^\w .()-]", "_", name)
     return (
-        f"https://ha.example/api/rt4k_hd15/download/{job_id}/{quote(tail, safe='()')}"
+        f"https://ha.example/api/rt4k/download/{job_id}/{quote(tail, safe='()')}"
         "?entry_id=abc&authSig=xyz"
     )
 
@@ -65,7 +65,7 @@ JOB = "0f6c2d9e8b7a4c1d9e2f3a4b5c6d7e8f"
 def test_old_header_gave_android_the_job_id() -> None:
     """What 0.4.0 did: the header ended in filename*, so Android used the address."""
     old = "attachment; filename=\"SNES 240p.rt4\"; filename*=UTF-8''SNES%20240p.rt4"
-    url = f"https://ha.example/api/rt4k_hd15/download/{JOB}?entry_id=abc&authSig=xyz"
+    url = f"https://ha.example/api/rt4k/download/{JOB}?entry_id=abc&authSig=xyz"
     assert android_guess_file_name(url, old, "application/octet-stream") == f"{JOB}.bin"
 
 
