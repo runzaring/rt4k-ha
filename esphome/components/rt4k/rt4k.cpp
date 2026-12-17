@@ -6,6 +6,7 @@
 #include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
+#include "esphome/core/version.h"
 
 #ifdef USE_API
 #include "esphome/components/api/api_server.h"
@@ -83,10 +84,35 @@ void RT4KKeyButton::press_action() { this->parent_->press(this->key_); }
 #ifdef USE_API
 namespace {
 
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 12, 0)
+using ActionDescriptor = api::UserServiceDescriptor;
+#else
+// Gives ESPHome 2026.11's descriptor the shape it has from 2026.12 on: the key lives
+// in the base class, and one execute_service() is called once the key has matched.
+class ActionDescriptor : public api::UserServiceDescriptor {
+ public:
+  bool execute_service(const api::ExecuteServiceRequest &req) override {
+    return req.key == this->key_ && this->execute_service(req, 0, false);
+  }
+#ifdef USE_API_USER_DEFINED_ACTION_RESPONSES
+  bool execute_service(const api::ExecuteServiceRequest &req, uint32_t action_call_id) override {
+    return req.key == this->key_ && this->execute_service(req, action_call_id, req.return_response);
+  }
+#endif
+  virtual bool execute_service(const api::ExecuteServiceRequest &req, uint32_t action_call_id,
+                               bool return_response) = 0;
+
+ protected:
+  explicit ActionDescriptor(uint32_t key) : key_(key) {}
+
+  uint32_t key_;
+};
+#endif
+
 // A Home Assistant action whose handler finishes later, once the RT4K has answered.
 // UserServiceDynamic cannot send responses, and the YAML actions' table is built by
 // the api component, so the component describes its own.
-class RT4KApiAction : public api::UserServiceDescriptor {
+class RT4KApiAction : public ActionDescriptor {
  public:
   struct Arg {
     const char *name;
@@ -95,9 +121,11 @@ class RT4KApiAction : public api::UserServiceDescriptor {
   using Handler = std::function<void(const api::ExecuteServiceRequest &, uint32_t, bool)>;
 
   RT4KApiAction(const char *name, std::vector<Arg> args, api::enums::SupportsResponseType mode, Handler handler)
-      : name_(name), args_(std::move(args)), mode_(mode), handler_(std::move(handler)) {
-    this->key_ = fnv1_hash(name);
-  }
+      : ActionDescriptor(fnv1_hash(name)),
+        name_(name),
+        args_(std::move(args)),
+        mode_(mode),
+        handler_(std::move(handler)) {}
 
   api::ListEntitiesServicesResponse encode_list_service_response() override {
     api::ListEntitiesServicesResponse msg;
@@ -113,28 +141,18 @@ class RT4KApiAction : public api::UserServiceDescriptor {
     return msg;
   }
 
-  bool execute_service(const api::ExecuteServiceRequest &req) override {
-    if (req.key != this->key_ || req.args.size() != this->args_.size())
+  bool execute_service(const api::ExecuteServiceRequest &req, uint32_t action_call_id, bool return_response) override {
+    if (req.args.size() != this->args_.size())
       return false;
-    this->handler_(req, 0, false);
+    this->handler_(req, action_call_id, return_response);
     return true;
   }
-
-#ifdef USE_API_USER_DEFINED_ACTION_RESPONSES
-  bool execute_service(const api::ExecuteServiceRequest &req, uint32_t action_call_id) override {
-    if (req.key != this->key_ || req.args.size() != this->args_.size())
-      return false;
-    this->handler_(req, action_call_id, req.return_response);
-    return true;
-  }
-#endif
 
  protected:
   const char *name_;
   std::vector<Arg> args_;
   api::enums::SupportsResponseType mode_;
   Handler handler_;
-  uint32_t key_;
 };
 
 std::string json_string(const std::string &text) {
